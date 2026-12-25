@@ -15,6 +15,8 @@ export default function FeedbackPage() {
   const [message, setMessage] = useState("")
   const [loading, setLoading] = useState(false)
   const [ok, setOk] = useState<null | boolean>(null)
+  const [failText, setFailText] = useState("")
+  const [extraNote, setExtraNote] = useState("") // 人看不到的欄位
   const [errors, setErrors] = useState<{ email?: string; message?: string }>({})
 
   const messageRef = useRef<HTMLTextAreaElement>(null)
@@ -59,8 +61,12 @@ export default function FeedbackPage() {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, message, page: "/feedback" }),
+        body: JSON.stringify({ email, message, page: "/feedback", extra_note: extraNote }),
       })
+      if (!res.ok) {
+        const data = await res.json().catch(() => null)
+        setFailText(res.status < 500 && data?.error ? data.error : "")
+      }
       setOk(res.ok)
       if (res.ok) {
         setEmail("")
@@ -69,6 +75,7 @@ export default function FeedbackPage() {
         router.refresh()
       }
     } catch (_error) {
+      setFailText("")
       setOk(false)
     } finally {
       setLoading(false)
@@ -172,6 +179,18 @@ export default function FeedbackPage() {
             )}
           </div>
 
+          <div className="absolute left-[-9999px]" aria-hidden="true">
+            <label htmlFor="extra_note">請留空</label>
+            <input
+              id="extra_note"
+              name="extra_note"
+              tabIndex={-1}
+              autoComplete="off"
+              value={extraNote}
+              onChange={(e) => setExtraNote(e.target.value)}
+            />
+          </div>
+
           {/* Submit Button */}
           <div className="space-y-3">
             <Button
@@ -227,7 +246,7 @@ export default function FeedbackPage() {
               >
                 <p className="text-sm text-red-800 flex items-center gap-2">
                   <span className="text-lg" aria-hidden="true">✕</span>
-                  <span>送出失敗，請稍後再試或聯繫客服。</span>
+                  <span>{failText || "送出失敗，請稍後再試或聯繫客服。"}</span>
                 </p>
               </div>
             )}

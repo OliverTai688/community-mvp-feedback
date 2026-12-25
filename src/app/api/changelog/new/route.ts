@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isAdmin } from "@/lib/admin"
 
 type Payload = {
-  token?: string
   title?: string
   content?: string
   tags?: string
@@ -11,6 +11,10 @@ type Payload = {
 }
 
 export async function POST(req: Request) {
+  if (!(await isAdmin(req))) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   try {
     const contentType = req.headers.get("content-type") || ""
     let payload: Payload = {}
@@ -31,13 +35,6 @@ export async function POST(req: Request) {
       payload = entries
     } else {
       return NextResponse.json({ error: "Unsupported Content-Type" }, { status: 415 })
-    }
-
-    const adminToken = process.env.ADMIN_TOKEN
-    const token = (payload.token || req.headers.get("x-admin-token")) ?? ""
-
-    if (!adminToken || token !== adminToken) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const title = (payload.title ?? "").trim()

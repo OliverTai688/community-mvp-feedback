@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isAdmin } from "@/lib/admin"
 
 /**
  * GET /api/changelog?limit=20&cursor=<id>&includeUnpublished=true
@@ -9,14 +10,13 @@ export async function GET(req: NextRequest) {
   const limitParam = searchParams.get("limit")
   const cursor = searchParams.get("cursor")
   const includeUnpublished = searchParams.get("includeUnpublished") === "true"
-  const token = req.headers.get("x-admin-token")
 
-  // 如果沒 token 或 token 不符，就只能看已發布
-  const canSeeAll = !!token && token === process.env.ADMIN_TOKEN
+  // 不是管理的人，就只能看已發布
+  const canSeeAll = includeUnpublished && (await isAdmin(req))
 
   const limit = Math.max(1, Math.min(Number(limitParam ?? 20), 100))
   const rows = await prisma.changelog.findMany({
-    where: canSeeAll && includeUnpublished ? {} : { published: true },
+    where: canSeeAll ? {} : { published: true },
     orderBy: [
       { createdAt: "desc" },
       { id: "desc" },
@@ -46,11 +46,10 @@ export async function GET(req: NextRequest) {
 
 /**
  * POST /api/changelog
- * 需 header: x-admin-token
+ * 要登入後台，或 header: x-admin-token
  */
 export async function POST(req: NextRequest) {
-  const header = req.headers.get("x-admin-token")
-  if (!process.env.ADMIN_TOKEN || header !== process.env.ADMIN_TOKEN) {
+  if (!(await isAdmin(req))) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 })
   }
 
