@@ -16,7 +16,7 @@ export default function FeedbackPage() {
   const [loading, setLoading] = useState(false)
   const [ok, setOk] = useState<null | boolean>(null)
   const [failText, setFailText] = useState("")
-  const [website, setWebsite] = useState("") // 人看不到的欄位
+  const [extraNote, setExtraNote] = useState("") // 人看不到的欄位
   const [errors, setErrors] = useState<{ email?: string; message?: string }>({})
 
   const messageRef = useRef<HTMLTextAreaElement>(null)
@@ -61,7 +61,7 @@ export default function FeedbackPage() {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, message, page: "/feedback", website }),
+        body: JSON.stringify({ email, message, page: "/feedback", extra_note: extraNote }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => null)
@@ -180,14 +180,14 @@ export default function FeedbackPage() {
           </div>
 
           <div className="absolute left-[-9999px]" aria-hidden="true">
-            <label htmlFor="website">請留空</label>
+            <label htmlFor="extra_note">請留空</label>
             <input
-              id="website"
-              name="website"
+              id="extra_note"
+              name="extra_note"
               tabIndex={-1}
               autoComplete="off"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
+              value={extraNote}
+              onChange={(e) => setExtraNote(e.target.value)}
             />
           </div>
 

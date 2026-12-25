@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     }
 
     // 人看不到的欄位；有填就不收
-    if (text(body?.website)) return NextResponse.json({ ok: true })
+    if (text(body?.extra_note)) return NextResponse.json({ ok: true })
 
     const source = `feedback:${sourceOf(req.headers)}`
     if (isOver(source, PER_SOURCE)) {
