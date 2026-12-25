@@ -26,11 +26,7 @@ export default function ChangelogAdminList() {
 
   const fetchLogs = async (): Promise<void> => {
     try {
-      const res = await fetch("/api/changelog?limit=50&includeUnpublished=true", {
-        headers: {
-          "x-admin-token": process.env.NEXT_PUBLIC_ADMIN_TOKEN || "",
-        },
-      })
+      const res = await fetch("/api/changelog?limit=50&includeUnpublished=true")
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Failed to fetch changelog list")
 
@@ -48,14 +44,10 @@ export default function ChangelogAdminList() {
   }, [])
 
   const handleDelete = async (id: string): Promise<void> => {
-    const token = prompt("請輸入管理密碼以刪除此項目：")
-    if (!token) return
     if (!confirm("確定要刪除這筆更新日誌嗎？")) return
 
     const res = await fetch(`/api/changelog/${id}`, {
       method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
     })
     const data = await res.json()
     if (!res.ok) return alert(`刪除失敗：${data.error || res.statusText}`)

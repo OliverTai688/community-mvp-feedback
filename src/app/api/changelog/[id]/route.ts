@@ -1,29 +1,28 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isAdmin } from "@/lib/admin"
 
-export async function GET(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params
   const item = await prisma.changelog.findUnique({ where: { id } })
-  if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 })
+  if (!item || (!item.published && !(await isAdmin(req)))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 })
+  }
   return NextResponse.json(item)
 }
 
 export async function PUT(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  if (!(await isAdmin(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+
   try {
     const { id } = await context.params
     const payload = (await req.json()) as {
-      token?: string
       title?: string
       content?: string
       tags?: string
       coverUrl?: string
       images?: string
     }
-
-    const adminToken = process.env.ADMIN_TOKEN
-    const token = (payload.token || req.headers.get("x-admin-token")) ?? ""
-    if (!adminToken || token !== adminToken)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
     const title = (payload.title ?? "").trim()
     const content = (payload.content ?? "").trim()
@@ -50,15 +49,10 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ id: str
 }
 
 export async function DELETE(req: NextRequest, context: { params: Promise<{ id: string }> }) {
+  if (!(await isAdmin(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+
   try {
     const { id } = await context.params
-    const payload = (await req.json().catch(() => ({}))) as { token?: string }
-    const adminToken = process.env.ADMIN_TOKEN
-    const token = (payload.token || req.headers.get("x-admin-token")) ?? ""
-
-    if (!adminToken || token !== adminToken)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
     await prisma.changelog.delete({ where: { id } })
     return NextResponse.json({ ok: true })
   } catch (e) {

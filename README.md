@@ -1,5 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## 設定
+
+- 後台（`/admin/changelog`）：設 `ADMIN_TOKEN` 才會開，這組就是登入密碼。沒設就關著。
+- 回饋表單：同一來源 10 分鐘 5 次、一天 20 次；全站一天 200 封。
+
 ## Getting Started
 
 First, run the development server:

@@ -35,7 +35,6 @@ export default function EditorPreview({
   const [error, setError] = useState<string | null>(null)
 
   const [form, setForm] = useState({
-    token: "",
     title: initialData?.title || "",
     content: initialData?.content || "",
     tags: initialData?.tags?.join(", ") || "",
@@ -100,17 +99,6 @@ export default function EditorPreview({
           </CardHeader>
           <CardContent className="space-y-6 pt-2">
             <form onSubmit={onSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="token">管理密碼</Label>
-                <Input
-                  id="token"
-                  name="token"
-                  type="password"
-                  required
-                  value={form.token}
-                  onChange={handleChange}
-                />
-              </div>
               <div className="space-y-2">
                 <Label htmlFor="title">標題</Label>
                 <Input id="title" name="title" required value={form.title} onChange={handleChange} />
